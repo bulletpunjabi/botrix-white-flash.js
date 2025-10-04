@@ -1,0 +1,45 @@
+(function () {
+  const FLASH_TIME = 3000;
+  const FADE_TIME = 300;
+
+  if (window.__whiteFlashLoaded) return;
+  window.__whiteFlashLoaded = true;
+
+  const flash = document.createElement('div');
+  Object.assign(flash.style, {
+    position: 'fixed',
+    top: 0,
+    left: 0,
+    width: '100vw',
+    height: '100vh',
+    background: 'white',
+    opacity: 0,
+    transition: `opacity ${FADE_TIME}ms ease-in-out`,
+    zIndex: 999999,
+    pointerEvents: 'none',
+  });
+  document.body.appendChild(flash);
+
+  function triggerFlash() {
+    flash.style.opacity = 1;
+    clearTimeout(flash._timeout);
+    flash._timeout = setTimeout(() => {
+      flash.style.opacity = 0;
+    }, FLASH_TIME);
+  }
+
+  window.addEventListener('message', (event) => {
+    let data;
+    try {
+      data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+    } catch {
+      data = { action: event.data };
+    }
+    const action = (data.action || data.command || '').toString().toLowerCase();
+    if (action === 'flash') triggerFlash();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() === 'f') triggerFlash();
+  });
+})();
